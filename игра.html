@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>English Idioms Master: Idiom vs Phrase</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+            background: linear-gradient(145deg, #f0f4fa 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 64px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            padding: 24px 20px 32px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            margin: 0 0 8px 0;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b, #2d3a4e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+
+        .level-indicator {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 10px 0;
+            padding: 8px;
+            background: #dbeafe;
+            border-radius: 40px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background: #1e293b;
+            padding: 12px 20px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .score, .best, .level-progress {
+            background: #0f172a;
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-size: 1rem;
+        }
+
+        .score span, .best span, .level-progress span {
+            color: #facc15;
+            font-size: 1.2rem;
+            margin-right: 6px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 48px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .phrase {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: #f8fafc;
+            padding: 20px 12px;
+            border-radius: 48px;
+            color: #0f172a;
+        }
+
+        .verb {
+            color: #2563eb;
+        }
+
+        .noun {
+            color: #dc2626;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            margin: 20px 0 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s;
+            min-width: 180px;
+            font-family: inherit;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .btn-idiom {
+            background: #22c55e;
+            color: white;
+            border-bottom: 4px solid #15803d;
+        }
+
+        .btn-phrase {
+            background: #ef4444;
+            color: white;
+            border-bottom: 4px solid #b91c1c;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 12px;
+            border-radius: 60px;
+            background: #f1f5f9;
+            text-align: center;
+            min-height: 70px;
+        }
+
+        .next-btn, .continue-btn, .restart-btn {
+            background: #334155;
+            color: white;
+            font-size: 1.2rem;
+            padding: 12px 28px;
+            margin-top: 10px;
+            width: 80%;
+            border-bottom: 3px solid #0f172a;
+        }
+
+        .next-btn:disabled, .continue-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-screen {
+            background: white;
+            border-radius: 32px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .results-screen h3 {
+            color: #1e293b;
+            margin-top: 0;
+        }
+
+        .phrase-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .phrase-list li {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+
+        .correct-phrase {
+            background: #dcfce7;
+            border-left: 4px solid #22c55e;
+        }
+
+        .wrong-phrase {
+            background: #ffe4e2;
+            border-left: 4px solid #ef4444;
+        }
+
+        .error-list-btn {
+            background: #f59e0b;
+            color: white;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            border-bottom: 3px solid #d97706;
+        }
+
+        .congrats-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 80px;
+            font-size: 2rem;
+            font-weight: bold;
+            z-index: 1000;
+            animation: bounce 0.5s ease-out, fadeOut 2s ease-out 1.5s forwards;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        @keyframes bounce {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .phrase { font-size: 1.5rem; }
+            button { font-size: 1rem; min-width: 140px; padding: 10px 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <h1>🇬🇧 English Idioms: Idiom vs Phrase</h1>
+    <div class="level-indicator" id="levelIndicator">Level 1 / 3</div>
+    
+    <div class="score-board">
+        <div class="score"><span>🏆</span> <span id="currentScore">0</span></div>
+        <div class="level-progress"><span>📊</span> <span id="questionCounter">0</span> / <span id="totalQuestions">20</span></div>
+        <div class="best"><span>⭐</span> <span id="bestScore">0</span></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+        <div class="phrase">
+            <span class="verb" id="verbField">...</span> 
+            <span class="noun" id="nounField">...</span>
+        </div>
+        <div class="action-buttons">
+            <button class="btn-idiom" id="idiomBtn">🎭 Idiom</button>
+            <button class="btn-phrase" id="phraseBtn">📝 Phrase</button>
+        </div>
+        <div class="feedback" id="feedbackMsg">
+            👆 Choose your answer
+        </div>
+        <button class="next-btn" id="nextBtn" disabled>➡️ Next Phrase</button>
+    </div>
+    
+    <div id="resultsScreen" class="results-screen hidden"></div>
+</div>
+
+<script>
+    // DATABASE: 60 English idioms and free combinations (20 per level)
+    // isStable = true - idiom / stable expression
+    // isStable = false - free combination (literal meaning / regular phrase)
+    
+    const levels = [
+        { // Level 1 - Basic idioms
+            name: "Level 1: Basic Idioms",
+            questions: [
+                { verb: "spill", noun: "the beans", isStable: true, explanation: "✓ 'Spill the beans' — idiom (reveal a secret)" },
+                { verb: "read", noun: "a book", isStable: false, explanation: "❌ 'Read a book' — regular phrase" },
+                { verb: "kick", noun: "the bucket", isStable: true, explanation: "✓ 'Kick the bucket' — idiom (to die)" },
+                { verb: "drink", noun: "water", isStable: false, explanation: "❌ 'Drink water' — regular phrase" },
+                { verb: "break", noun: "the ice", isStable: true, explanation: "✓ 'Break the ice' — idiom (start a conversation)" },
+                { verb: "write", noun: "a letter", isStable: false, explanation: "❌ 'Write a letter' — regular phrase" },
+                { verb: "bite", noun: "the bullet", isStable: true, explanation: "✓ 'Bite the bullet' — idiom (face something difficult)" },
+                { verb: "eat", noun: "breakfast", isStable: false, explanation: "❌ 'Eat breakfast' — regular phrase" },
+                { verb: "hit", noun: "the sack", isStable: true, explanation: "✓ 'Hit the sack' — idiom (go to sleep)" },
+                { verb: "walk", noun: "the dog", isStable: false, explanation: "❌ 'Walk the dog' — regular phrase" },
+                { verb: "let", noun: "the cat out of the bag", isStable: true, explanation: "✓ 'Let the cat out of the bag' — idiom (reveal a secret)" },
+                { verb: "watch", noun: "TV", isStable: false, explanation: "❌ 'Watch TV' — regular phrase" },
+                { verb: "cost", noun: "an arm and a leg", isStable: true, explanation: "✓ 'Cost an arm and a leg' — idiom (be very expensive)" },
+                { verb: "buy", noun: "groceries", isStable: false, explanation: "❌ 'Buy groceries' — regular phrase" },
+                { verb: "cut", noun: "corners", isStable: true, explanation: "✓ 'Cut corners' — idiom (do something poorly to save money)" },
+                { verb: "clean", noun: "the house", isStable: false, explanation: "❌ 'Clean the house' — regular phrase" },
+                { verb: "pull", noun: "someone's leg", isStable: true, explanation: "✓ 'Pull someone's leg' — idiom (joke, tease)" },
+                { verb: "drive", noun: "a car", isStable: false, explanation: "❌ 'Drive a car' — regular phrase" },
+                { verb: "see", noun: "eye to eye", isStable: true, explanation: "✓ 'See eye to eye' — idiom (agree)" },
+                { verb: "play", noun: "guitar", isStable: false, explanation: "❌ 'Play guitar' — regular phrase" }
+            ]
+        },
+        { // Level 2 - Advanced idioms
+            name: "Level 2: Advanced Idioms",
+            questions: [
+                { verb: "burn", noun: "the midnight oil", isStable: true, explanation: "✓ 'Burn the midnight oil' — idiom (work late)" },
+                { verb: "cook", noun: "dinner", isStable: false, explanation: "❌ 'Cook dinner' — regular phrase" },
+                { verb: "beat", noun: "around the bush", isStable: true, explanation: "✓ 'Beat around the bush' — idiom (avoid the main topic)" },
+                { verb: "take", noun: "a shower", isStable: false, explanation: "❌ 'Take a shower' — regular phrase" },
+                { verb: "hit", noun: "the nail on the head", isStable: true, explanation: "✓ 'Hit the nail on the head' — idiom (be exactly right)" },
+                { verb: "send", noun: "an email", isStable: false, explanation: "❌ 'Send an email' — regular phrase" },
+                { verb: "steal", noun: "someone's thunder", isStable: true, explanation: "✓ 'Steal someone's thunder' — idiom (take credit)" },
+                { verb: "plant", noun: "flowers", isStable: false, explanation: "❌ 'Plant flowers' — regular phrase" },
+                { verb: "face", noun: "the music", isStable: true, explanation: "✓ 'Face the music' — idiom (accept consequences)" },
+                { verb: "build", noun: "a house", isStable: false, explanation: "❌ 'Build a house' — regular phrase" },
+                { verb: "bark", noun: "up the wrong tree", isStable: true, explanation: "✓ 'Bark up the wrong tree' — idiom (mistaken focus)" },
+                { verb: "fix", noun: "the car", isStable: false, explanation: "❌ 'Fix the car' — regular phrase" },
+                { verb: "jump", noun: "on the bandwagon", isStable: true, explanation: "✓ 'Jump on the bandwagon' — idiom (join a trend)" },
+                { verb: "study", noun: "English", isStable: false, explanation: "❌ 'Study English' — regular phrase" },
+                { verb: "throw", noun: "in the towel", isStable: true, explanation: "✓ 'Throw in the towel' — idiom (give up)" },
+                { verb: "open", noun: "the window", isStable: false, explanation: "❌ 'Open the window' — regular phrase" },
+                { verb: "butter", noun: "someone up", isStable: true, explanation: "✓ 'Butter someone up' — idiom (flatter)" },
+                { verb: "call", noun: "a friend", isStable: false, explanation: "❌ 'Call a friend' — regular phrase" },
+                { verb: "go", noun: "the extra mile", isStable: true, explanation: "✓ 'Go the extra mile' — idiom (make extra effort)" },
+                { verb: "wear", noun: "a jacket", isStable: false, explanation: "❌ 'Wear a jacket' — regular phrase" }
+            ]
+        },
+        { // Level 3 - Expert idioms
+            name: "Level 3: Expert Level",
+            questions: [
+                { verb: "put", noun: "all eggs in one basket", isStable: true, explanation: "✓ 'Put all eggs in one basket' — idiom (risk everything)" },
+                { verb: "drink", noun: "coffee", isStable: false, explanation: "❌ 'Drink coffee' — regular phrase" },
+                { verb: "once in a blue", noun: "moon", isStable: true, explanation: "✓ 'Once in a blue moon' — idiom (very rarely)" },
+                { verb: "fly", noun: "a kite", isStable: false, explanation: "❌ 'Fly a kite' — regular phrase" },
+                { verb: "cut", noun: "the mustard", isStable: true, explanation: "✓ 'Cut the mustard' — idiom (meet expectations)" },
+                { verb: "sing", noun: "a song", isStable: false, explanation: "❌ 'Sing a song' — regular phrase" },
+                { verb: "skate", noun: "on thin ice", isStable: true, explanation: "✓ 'Skate on thin ice' — idiom (take a risk)" },
+                { verb: "swim", noun: "in the pool", isStable: false, explanation: "❌ 'Swim in the pool' — regular phrase" },
+                { verb: "spill", noun: "milk", isStable: false, explanation: "❌ 'Spill milk' — regular phrase" },
+                { verb: "cry", noun: "over spilled milk", isStable: true, explanation: "✓ 'Cry over spilled milk' — idiom (regret something done)" },
+                { verb: "bend", noun: "over backwards", isStable: true, explanation: "✓ 'Bend over backwards' — idiom (try very hard)" },
+                { verb: "run", noun: "a marathon", isStable: false, explanation: "❌ 'Run a marathon' — regular phrase" },
+                { verb: "have", noun: "a chip on your shoulder", isStable: true, explanation: "✓ 'Have a chip on your shoulder' — idiom (hold a grudge)" },
+                { verb: "draw", noun: "a picture", isStable: false, explanation: "❌ 'Draw a picture' — regular phrase" },
+                { verb: "sit", noun: "on the fence", isStable: true, explanation: "✓ 'Sit on the fence' — idiom (be undecided)" },
+                { verb: "laugh", noun: "out loud", isStable: false, explanation: "❌ 'Laugh out loud' — regular phrase" },
+                { verb: "steal", noun: "the show", isStable: true, explanation: "✓ 'Steal the show' — idiom (attract the most attention)" },
+                { verb: "wait", noun: "for a bus", isStable: false, explanation: "❌ 'Wait for a bus' — regular phrase" },
+                { verb: "make", noun: "a long story short", isStable: true, explanation: "✓ 'Make a long story short' — idiom (summarize)" },
+                { verb: "ask", noun: "a question", isStable: false, explanation: "❌ 'Ask a question' — regular phrase" }
+            ]
+        }
+    ];
+    
+    let currentLevel = 0;
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let mistakes = [];
+    let levelResults = [];
+    let bestScore = localStorage.getItem("engIdiomBestScore") ? parseInt(localStorage.getItem("engIdiomBestScore")) : 0;
+    let waitingForNext = false;
+    let currentQuestionObj = null;
+    
+    const verbField = document.getElementById("verbField");
+    const nounField = document.getElementById("nounField");
+    const idiomBtn = document.getElementById("idiomBtn");
+    const phraseBtn = document.getElementById("phraseBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedbackMsgDiv = document.getElementById("feedbackMsg");
+    const currentScoreSpan = document.getElementById("currentScore");
+    const bestScoreSpan = document.getElementById("bestScore");
+    const questionCounterSpan = document.getElementById("questionCounter");
+    const totalQuestionsSpan = document.getElementById("totalQuestions");
+    const levelIndicator = document.getElementById("levelIndicator");
+    const questionCard = document.getElementById("questionCard");
+    const resultsScreen = document.getElementById("resultsScreen");
+    
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    
+    function loadLevel(level) {
+        currentQuestions = shuffleArray([...levels[level].questions]);
+        currentIndex = 0;
+        score = 0;
+        mistakes = [];
+        waitingForNext = false;
+        updateScoreUI();
+        updateLevelUI();
+        enableAnswerButtons(true);
+        nextBtn.disabled = true;
+        loadCurrentQuestion();
+        resultsScreen.classList.add("hidden");
+        questionCard.classList.remove("hidden");
+        feedbackMsgDiv.innerHTML = "👆 Choose your answer";
+        feedbackMsgDiv.style.background = "#f1f5f9";
+    }
+    
+    function updateLevelUI() {
+        levelIndicator.innerHTML = `${levels[currentLevel].name} (${currentLevel + 1}/3)`;
+        totalQuestionsSpan.innerText = currentQuestions.length;
+        updateProgress();
+    }
+    
+    function updateProgress() {
+        questionCounterSpan.innerText = currentIndex;
+    }
+    
+    function updateScoreUI() {
+        currentScoreSpan.innerText = score;
+        if (score > bestScore) {
+            bestScore = score;
+            bestScoreSpan.innerText = bestScore;
+            localStorage.setItem("engIdiomBestScore", bestScore);
+        }
+    }
+    
+    function enableAnswerButtons(enabled) {
+        idiomBtn.disabled = !enabled;
+        phraseBtn.disabled = !enabled;
+        idiomBtn.style.opacity = enabled ? "1" : "0.6";
+        phraseBtn.style.opacity = enabled ? "1" : "0.6";
+    }
+    
+    function loadCurrentQuestion() {
+        if (currentIndex >= currentQuestions.length) {
+            finishLevel();
+            return;
+        }
+        currentQuestionObj = currentQuestions[currentIndex];
+        verbField.innerText = currentQuestionObj.verb;
+        nounField.innerText = currentQuestionObj.noun;
+        updateProgress();
+    }
+    
+    function handleAnswer(userChoseIdiom) {
+        if (waitingForNext) return;
+        const isActuallyIdiom = currentQuestionObj.isStable;
+        const isCorrect = (userChoseIdiom === isActuallyIdiom);
+        
+        if (isCorrect) {
+            score++;
+            updateScoreUI();
+            feedbackMsgDiv.style.background = "#dcfce7";
+            feedbackMsgDiv.innerHTML = `✅ CORRECT! ${currentQuestionObj.explanation}`;
+        } else {
+            feedbackMsgDiv.style.background = "#ffe4e2";
+            const correctType = isActuallyIdiom ? "Idiom" : "Phrase";
+            feedbackMsgDiv.innerHTML = `❌ WRONG! Correct answer: <strong>${correctType}</strong><br>${currentQuestionObj.explanation}`;
+            mistakes.push({
+                ...currentQuestionObj,
+                userAnswer: userChoseIdiom ? "Idiom" : "Phrase"
+            });
+        }
+        
+        waitingForNext = true;
+        enableAnswerButtons(false);
+        nextBtn.disabled = false;
+    }
+    
+    function nextQuestion() {
+        if (!waitingForNext) return;
+        currentIndex++;
+        loadCurrentQuestion();
+        waitingForNext = false;
+        enableAnswerButtons(true);
+        nextBtn.disabled = true;
+        feedbackMsgDiv.style.background = "#f1f5f9";
+        if (currentIndex < currentQuestions.length) {
+            feedbackMsgDiv.innerHTML = "🤔 New phrase. Is it an idiom or a regular phrase?";
+        }
+    }
+    
+    function finishLevel() {
+        const correctAnswers = score;
+        const total = currentQuestions.length;
+        const wrongAnswers = total - correctAnswers;
+        
+        levelResults.push({
+            level: currentLevel + 1,
+            name: levels[currentLevel].name,
+            correct: correctAnswers,
+            total: total,
+            mistakes: [...mistakes]
+        });
+        
+        showLevelResults();
+    }
+    
+    function showLevelResults() {
+        const result = levelResults[levelResults.length - 1];
+        questionCard.classList.add("hidden");
+        
+        let mistakesHtml = "";
+        if (result.mistakes.length > 0) {
+            mistakesHtml = "<h4>❌ Mistakes in this level:</h4><ul class='phrase-list'>";
+            result.mistakes.forEach(m => {
+                mistakesHtml += `<li class="wrong-phrase"><strong>${m.verb} ${m.noun}</strong> — ${m.explanation}<br> 
+                <small>Your answer: ${m.userAnswer}</small></li>`;
+            });
+            mistakesHtml += "</ul>";
+        } else {
+            mistakesHtml = "<p style='color: green;'>🎉 Perfect! No mistakes!</p>";
+        }
+        
+        resultsScreen.innerHTML = `
+            <h3>📊 Results: ${result.name}</h3>
+            <p><strong>Correct answers:</strong> ${result.correct} out of ${result.total}</p>
+            <p><strong>Mistakes:</strong> ${result.total - result.correct}</p>
+            ${mistakesHtml}
+            <button class="continue-btn" id="continueBtn">${currentLevel + 1 < 3 ? '➡️ Next Level' : '🏆 Complete Game'}</button>
+        `;
+        
+        if (result.mistakes.length > 0 && currentLevel + 1 === 3) {
+            const errorBtn = document.createElement("button");
+            errorBtn.className = "error-list-btn";
+            errorBtn.innerHTML = "📝 Work on Mistakes";
+            errorBtn.onclick = startMistakesWork;
+            resultsScreen.appendChild(errorBtn);
+        }
+        
+        resultsScreen.classList.remove("hidden");
+        
+        document.getElementById("continueBtn").onclick = () => {
+            if (currentLevel + 1 < 3) {
+                currentLevel++;
+                loadLevel(currentLevel);
+            } else {
+                showFinalResults();
+            }
+        };
+    }
+    
+    function showFinalResults() {
+        let totalCorrect = 0;
+        let totalQuestions = 0;
+        let allMistakes = [];
+        
+        levelResults.forEach(result => {
+            totalCorrect += result.correct;
+            totalQuestions += result.total;
+            allMistakes.push(...result.mistakes);
+        });
+        
+        let allPhrasesHtml = "<h3>📚 All Phrases in the Game:</h3><ul class='phrase-list'>";
+        for (let i = 0; i < levels.length; i++) {
+            allPhrasesHtml += `<h4>${levels[i].name}</h4>`;
+            levels[i].questions.forEach(q => {
+                const isMistake = allMistakes.some(m => m.verb === q.verb && m.noun === q.noun);
+                allPhrasesHtml += `<li class="${isMistake ? 'wrong-phrase' : 'correct-phrase'}">
+                    <strong>${q.verb} ${q.noun}</strong> — ${q.explanation}
+                </li>`;
+            });
+        }
+        allPhrasesHtml += "</ul>";
+        
+        let mistakesWorkHtml = "";
+        if (allMistakes.length > 0) {
+            mistakesWorkHtml = `<button class="error-list-btn" id="finalMistakesBtn">📝 Work on Mistakes (${allMistakes.length} phrases)</button>`;
+        }
+        
+        resultsScreen.innerHTML = `
+            <h3>🏆 FINAL RESULTS 🏆</h3>
+            <p><strong>Total correct answers:</strong> ${totalCorrect} out of ${totalQuestions}</p>
+            <p><strong>Success rate:</strong> ${Math.round(totalCorrect / totalQuestions * 100)}%</p>
+            ${allPhrasesHtml}
+            ${mistakesWorkHtml}
+            <button class="restart-btn" id="restartBtn">🔄 Start Over</button>
+        `;
+        
+        if (allMistakes.length > 0) {
+            document.getElementById("finalMistakesBtn")?.addEventListener("click", startMistakesWork);
+        }
+        document.getElementById("restartBtn").addEventListener("click", () => {
+            currentLevel = 0;
+            levelResults = [];
+            loadLevel(0);
+        });
+        
+        showCongratsAnimation();
+    }
+    
+    function startMistakesWork() {
+        let allMistakes = [];
+        levelResults.forEach(result => {
+            allMistakes.push(...result.mistakes);
+        });
+        
+        if (allMistakes.length === 0) {
+            alert("No mistakes! Perfect! 🎉");
+            return;
+        }
+        
+        const uniqueMistakes = [];
+        const seen = new Set();
+        for (let m of allMistakes) {
+            const key = `${m.verb}|${m.noun}`;
+            if (!seen.has(key)) {
+                seen.add(key);
+                uniqueMistakes.push(m);
+            }
+        }
+        
+        currentQuestions = shuffleArray(uniqueMistakes.map(m => ({
+            verb: m.verb,
+            noun: m.noun,
+            isStable: m.isStable,
+            explanation: m.explanation
+        })));
+        
+        currentIndex = 0;
+        score = 0;
+        mistakes = [];
+        waitingForNext = false;
+        updateScoreUI();
+        enableAnswerButtons(true);
+        nextBtn.disabled = true;
+        loadCurrentQuestion();
+        resultsScreen.classList.add("hidden");
+        questionCard.classList.remove("hidden");
+        levelIndicator.innerHTML = `📝 Work on Mistakes (${currentQuestions.length} phrases)`;
+        feedbackMsgDiv.innerHTML = "👆 Let's fix your mistakes!";
+    }
+    
+    function showCongratsAnimation() {
+        const animation = document.createElement("div");
+        animation.className = "congrats-animation";
+        animation.innerHTML = "🎉 YOU'RE AWESOME! 🎉";
+        document.body.appendChild(animation);
+        setTimeout(() => {
+            animation.remove();
+        }, 3000);
+    }
+    
+    idiomBtn.addEventListener("click", () => handleAnswer(true));
+    phraseBtn.addEventListener("click", () => handleAnswer(false));
+    nextBtn.addEventListener("click", nextQuestion);
+    
+    loadLevel(0);
+</script>
+</body>
+</html>
